@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shohjahon Bayramov | Premium Portfolio</title>
+    
+    <!-- Google Fonts: Bruno Ace va Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bruno+Ace&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS orqali ulanish -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- DaisyUI -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    
+    <!-- Three.js (Orqa fon uchun) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Tailwind konfiguratsiyasi -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        bruno: ['"Bruno Ace"', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        neonBlue: '#00f3ff',
+                        neonPurple: '#b535f6',
+                        darkBg: '#030508',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Umumiy sozlamalar va Skroll */
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #030508;
+            color: #ffffff;
+            cursor: none; /* Maxsus kursor uchun standartini o'chiramiz */
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030508;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b535f6;
+            border-radius: 10px;
+        }
+
+        /* Maxsus Kursor */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #00f3ff;
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px #00f3ff;
+            transition: width 0.2s, height 0.2s;
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(181, 53, 246, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: 0.1s ease-out;
+        }
+
+        /* Tugmalarga kelganda kursor o'zgarishi */
+        a:hover ~ .cursor-dot, button:hover ~ .cursor-dot {
+            width: 15px;
+            height: 15px;
+            background-color: #b535f6;
+            box-shadow: 0 0 15px #b535f6;
+        }
+
+        /* Three.js Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Preloader - Yangilangan va Mukammallashtirilgan */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #030508;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease-out, transform 1s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        
+        .loader-text {
+            font-family: 'Bruno Ace', sans-serif;
+            color: #00f3ff;
+            font-size: 2.5rem;
+            letter-spacing: 8px;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+
+        /* 8 Soniyalik Yuklanish Chizig'i (Progress Bar) */
+        .progress-container {
+            width: 300px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,1);
+        }
+
+        @media (min-width: 768px) {
+            .progress-container { width: 500px; height: 8px; }
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%; /* JS orqali boshqariladi */
+            background: linear-gradient(90deg, #00f3ff, #b535f6, #00f3ff);
+            background-size: 200% 100%;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #00f3ff, 0 0 30px #b535f6;
+            animation: gradient-move 2s linear infinite;
+            position: relative;
+        }
+
+        /* Chiziq ichidagi Matrix/Kibernetik chiziqchalar effekti */
+        .progress-bar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(
+                45deg, 
+                rgba(255, 255, 255, 0.2) 25%, 
+                transparent 25%, 
+                transparent 50%, 
+                rgba(255, 255, 255, 0.2) 50%, 
+                rgba(255, 255, 255, 0.2) 75%, 
+                transparent 75%, 
+                transparent
+            );
+            background-size: 20px 20px;
+            animation: stripes-move 1s linear infinite;
+        }
+
+        @keyframes gradient-move {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+
+        @keyframes stripes-move {
+            0% { background-position: 0 0; }
+            100% { background-position: 20px 0; }
+        }
+
+        /* YUKLANISH UCHUN YANGI KIBER-RADAR VA TERMINAL EFFEKTLARI */
+        .radar-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .cyber-radar {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 243, 255, 0.3);
+            border-top: 2px solid #00f3ff;
+            animation: spin 4s linear infinite;
+            z-index: 1;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+        }
+        .cyber-radar-inner {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 1px dotted rgba(181, 53, 246, 0.5);
+            border-bottom: 2px solid #b535f6;
+            animation: spin-reverse 3s linear infinite;
+            z-index: 1;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+
+        .terminal-logs {
+            width: 300px;
+            height: 60px;
+            overflow: hidden;
+            font-family: monospace;
+            font-size: 10px;
+            color: #00f3ff;
+            text-align: left;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+        @media (min-width: 768px) {
+            .terminal-logs { width: 500px; }
+        }
+
+        /* TAJRIBA CHIZIG'I (TIMELINE) UCHUN STIL */
+        .timeline-container {
+            position: relative;
+            padding-left: 30px;
+            border-left: 2px solid rgba(0, 243, 255, 0.3);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -39px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #030508;
+            border: 2px solid #00f3ff;
+            box-shadow: 0 0 10px #00f3ff;
+            transition: 0.3s;
+        }
+        .timeline-item:hover .timeline-dot {
+            background: #00f3ff;
+            transform: scale(1.3);
+        }
+
+        .loading-details {
+            display: flex;
+            justify-content: space-between;
+            width: 300px;
+            margin-top: 15px;
+            font-family: 'Bruno Ace', sans-serif;
+            font-size: 0.75rem;
+            color: #00f3ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        @media (min-width: 768px) {
+            .loading-details { width: 500px; font-size: 0.85rem; }
+        }
+
+        /* Glassmorphism Cards - Spotlight Effect (Premium Yoritgich) bilan */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            border-radius: 1rem;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s ease;
+            position: relative; /* Yoritgich uchun muhim */
+            overflow: hidden;
+        }
+        
+        /* Sichqoncha ergashadigan yoritgich (Spotlight) */
+        .glass-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+                rgba(0, 243, 255, 0.08),
+                transparent 40%
+            );
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(181, 53, 246, 0.4);
+            box-shadow: 0 15px 40px -10px rgba(181, 53, 246, 0.3);
+        }
+        
+        .glass-card > * {
+            position: relative;
+            z-index: 1; /* Kontent yoritgich ustida turishi uchun */
+        }
+
+        /* Gradient Text (Glitch o'rniga silliq va premium effekt) */
+        .gradient-text {
+            background: linear-gradient(to right, #00f3ff, #b535f6, #00f3ff);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: gradient-text-anim 3s linear infinite;
+        }
+        @keyframes gradient-text-anim {
+            to { background-position: 200% center; }
+        }
+
+        /* Scroll Reveal (Silliq paydo bo'lish) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Neon tugma */
+        .neon-btn {
+            position: relative;
+            display: inline-block;
+            padding: 15px 30px;
+            color: #00f3ff;
+            font-family: 'Bruno Ace', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-decoration: none;
+            font-size: 14px;
+            overflow: hidden;
+            transition: 0.2s;
+            border: 1px solid #00f3ff;
+            background: rgba(0, 243, 255, 0.05);
+        }
+        .neon-btn:hover {
+            color: #030508;
+            background: #00f3ff;
+            box-shadow: 0 0 10px #00f3ff, 0 0 40px #00f3ff, 0 0 80px #00f3ff;
+            transition-delay: 0.1s;
+        }
+        
+        /* Modal ichidagi maxsus scroll */
+        .modal-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-box::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+        .modal-box::-webkit-scrollbar-thumb {
+            background: rgba(181, 53, 246, 0.5);
+            border-radius: 10px;
+        }
+
+        /* Film Noise (Kino shovqini) - Qimmatbaho effekt */
+        .noise::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="noise">
+
+    <!-- Maxsus Kursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- 10 Soniyalik Premium Preloader -->
+    <div id="preloader">
+        <!-- Radarlar yuqoriga ajratildi va alohida joylandi -->
+        <div class="radar-container">
+            <div class="cyber-radar"></div>
+            <div class="cyber-radar-inner"></div>
+        </div>
+        
+        <div class="loader-text gradient-text">B. SHOHJAHON</div>
+        
+        <!-- Terminal Logs -->
+        <div class="terminal-logs" id="terminal-logs">
+            > Tizimga ulanish boshlandi...<br>
+        </div>
+
+        <!-- Progress Bar Container -->
+        <div class="progress-container">
+            <div class="progress-bar" id="loading-bar"></div>
+        </div>
+        
+        <!-- Yuklanish holati va Foiz -->
+        <div class="loading-details">
+            <span id="loading-status" class="animate-pulse">Tizim ulanmoqda...</span>
+            <span id="loading-percent">0%</span>
+        </div>
+    </div>
+
+    <!-- Three.js Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navbar -->
+    <div class="navbar fixed top-0 z-40 bg-black/30 backdrop-blur-md border-b border-white/10 px-4 md:px-10">
+        <div class="flex-1">
+            <a class="btn btn-ghost normal-case text-xl font-bruno text-white hover:text-neonBlue transition-colors">
+                <span class="text-neonPurple">&lt;</span>B.SH<span class="text-neonPurple">/&gt;</span>
+            </a>
+        </div>
+        <div class="flex-none hidden md:block">
+            <ul class="menu menu-horizontal px-1 font-sans text-sm tracking-wide">
+                <li><a href="#home" class="hover:text-neonBlue">Asosiy</a></li>
+                <li><a href="#about" class="hover:text-neonBlue">Haqimda</a></li>
+                <li><a href="#services" class="hover:text-neonBlue">Xizmatlar</a></li>
+                <li><a href="#skills" class="hover:text-neonBlue">Ko'nikmalar</a></li>
+                <li><a href="#experience" class="hover:text-neonBlue">Tajriba</a></li>
+                <li><a href="#projects" class="hover:text-neonBlue">Loyihalar</a></li>
+            </ul>
+        </div>
+        <div class="flex-none md:hidden">
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-neonBlue" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow glass-card rounded-box w-52 text-white">
+                    <li><a href="#home">Asosiy</a></li>
+                    <li><a href="#about">Haqimda</a></li>
+                    <li><a href="#services">Xizmatlar</a></li>
+                    <li><a href="#skills">Ko'nikmalar</a></li>
+                    <li><a href="#experience">Tajriba</a></li>
+                    <li><a href="#projects">Loyihalar</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Asosiy Qism (Hero) -->
+    <section id="home" class="min-h-screen flex items-center justify-center relative pt-20">
+        <div class="text-center px-4 max-w-5xl mx-auto reveal">
+            <p class="text-neonPurple font-bruno text-sm md:text-lg mb-4 tracking-[0.3em] uppercase">Xush kelibsiz, Tizimga kirildi.</p>
+            <div class="mb-6">
+                <h1 class="font-bruno text-5xl md:text-8xl font-bold gradient-text">
+                    BAYRAMOV SHOHJAHON
+                </h1>
+            </div>
+            <p class="text-gray-400 font-sans text-lg md:text-2xl mb-10 max-w-2xl mx-auto">
+                Men <span class="text-white font-semibold">Kreativ Dasturchi</span> va <span class="text-neonBlue font-semibold">Cyberpunk</span> uslubidagi interfeyslar yaratuvchisiman. Kelajakni kodlar orqali quramiz.
+            </p>
+            <a href="#projects" class="neon-btn">
+                Loyihalarni ko'rish
+            </a>
+        </div>
+        
+        <!-- Sichqoncha skroll belgisi -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        </div>
+    </section>
+
+    <!-- Haqimda -->
+    <section id="about" class="py-24 px-4 md:px-10 relative">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="font-bruno text-3xl md:text-5xl text-white mb-16 flex items-center gap-4 reveal">
+                <span class="text-neonBlue">01.</span> Haqimda
+                <div class="h-[1px] bg-white/20 flex-1 ml-4"></div>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center reveal">
+                <div class="glass-card p-8 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-neonPurple transform origin-bottom scale-y-0 group-hover:scale-y-100 transition-transform duration-500"></div>
+                    <p class="text-gray-300 leading-relaxed font-sans text-lg mb-4">
+                        Salom! Men <span class="text-neonBlue font-bold">Shohjahon Bayramov</span>. Men veb-dasturlash sohasiga qiziqaman va har bir loyihamda o'ziga xos dizayn hamda yuqori sifatli kod yozishga harakat qilaman. 
+                    </p>
+                    <p class="text-gray-400 leading-relaxed font-sans">
+                        Mening maqsadim oddiy veb-saytlar emas, balki foydalanuvchiga hissiyot bera oladigan, interaktiv va unutilmas "raqamli tajribalar" (digital experiences) yaratishdir. Men muammolarni zamonaviy texnologiyalar bilan hal qilishni yoqtiraman.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="glass-card p-6 text-center reveal" style="transition-delay: 0.1s;">
+                        <h3 class="font-bruno text-4xl text-neonBlue mb-2">2+</h3>
+                        <p class="text-gray-400 font-sans text-sm uppercase tracking-wider">Yillik Tajriba</p>
+                    </div>
+                    <div class="glass-card p-6 text-center reveal" style="transition-delay: 0.2s;">
+                        <h3 class="font-bruno text-4xl text-neonPurple mb-2">15+</h3>
+                        <p class="text-gray-400 font-sans text-sm uppercase tracking-wider">Tugallangan Loyihalar</p>
+                    </div>
+                    <div class="glass-card p-6 text-center reveal" style="transition-delay: 0.3s;">
+                        <h3 class="font-bruno text-4xl text-neonBlue mb-2">100%</h3>
+                        <p class="text-gray-400 font-sans text-sm uppercase tracking-wider">Kreativlik</p>
+                    </div>
+                    <div class="glass-card p-6 text-center reveal" style="transition-delay: 0.4s;">
+                        <h3 class="font-bruno text-4xl text-neonPurple mb-2">24/7</h3>
+                        <p class="text-gray-400 font-sans text-sm uppercase tracking-wider">O'rganish</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- YANGI BO'LIM: Xizmatlar (Services) -->
+    <section id="services" class="py-24 px-4 md:px-10 relative bg-black/20">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="font-bruno text-3xl md:text-5xl text-white mb-16 flex items-center gap-4 reveal">
+                <span class="text-neonPurple">01.5</span> Xizmatlar
+                <div class="h-[1px] bg-white/20 flex-1 ml-4"></div>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Xizmat 1 -->
+                <div class="glass-card p-8 reveal text-center group">
+                    <div class="w-16 h-16 mx-auto bg-neonBlue/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-neonBlue/20 transition-colors">
+                        <svg class="w-8 h-8 text-neonBlue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    </div>
+                    <h3 class="font-bruno text-xl mb-3 text-white">Web Dasturlash</h3>
+                    <p class="text-gray-400 text-sm">Zamonaviy, tez va xavfsiz veb-saytlar hamda murakkab SPA (Single Page Application) tizimlarini yaratish.</p>
+                </div>
+                <!-- Xizmat 2 -->
+                <div class="glass-card p-8 reveal text-center group" style="transition-delay: 0.1s;">
+                    <div class="w-16 h-16 mx-auto bg-neonPurple/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-neonPurple/20 transition-colors">
+                        <svg class="w-8 h-8 text-neonPurple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                    </div>
+                    <h3 class="font-bruno text-xl mb-3 text-white">3D Vizuallashtirish</h3>
+                    <p class="text-gray-400 text-sm">Three.js va WebGL yordamida brauzerda interaktiv 3D modellar va ajoyib animatsiyalar quramiz.</p>
+                </div>
+                <!-- Xizmat 3 -->
+                <div class="glass-card p-8 reveal text-center group" style="transition-delay: 0.2s;">
+                    <div class="w-16 h-16 mx-auto bg-neonBlue/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-neonBlue/20 transition-colors">
+                        <svg class="w-8 h-8 text-neonBlue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                    </div>
+                    <h3 class="font-bruno text-xl mb-3 text-white">UI/UX Dizayn</h3>
+                    <p class="text-gray-400 text-sm">Foydalanuvchilar uchun qulay, mantiqiy to'g'ri va Awwwards darajasidagi kreativ dizaynlar tayyorlash.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ko'nikmalar -->
+    <section id="skills" class="py-24 px-4 md:px-10 relative">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="font-bruno text-3xl md:text-5xl text-white mb-16 flex items-center gap-4 reveal">
+                <span class="text-neonBlue">02.</span> Ko'nikmalar
+                <div class="h-[1px] bg-white/20 flex-1 ml-4"></div>
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Skill 1 -->
+                <div class="glass-card p-6 reveal">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-bruno text-lg">Frontend / React</span>
+                        <span class="text-neonBlue">90%</span>
+                    </div>
+                    <progress class="progress progress-info w-full" value="90" max="100"></progress>
+                </div>
+                <!-- Skill 2 -->
+                <div class="glass-card p-6 reveal" style="transition-delay: 0.1s;">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-bruno text-lg">JavaScript (ES6+)</span>
+                        <span class="text-neonPurple">85%</span>
+                    </div>
+                    <progress class="progress progress-secondary w-full" value="85" max="100"></progress>
+                </div>
+                <!-- Skill 3 -->
+                <div class="glass-card p-6 reveal" style="transition-delay: 0.2s;">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-bruno text-lg">Tailwind & DaisyUI</span>
+                        <span class="text-neonBlue">95%</span>
+                    </div>
+                    <progress class="progress progress-info w-full" value="95" max="100"></progress>
+                </div>
+                <!-- Skill 4 -->
+                <div class="glass-card p-6 reveal" style="transition-delay: 0.3s;">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-bruno text-lg">Three.js / WebGL</span>
+                        <span class="text-neonPurple">70%</span>
+                    </div>
+                    <progress class="progress progress-secondary w-full" value="70" max="100"></progress>
+                </div>
+                <!-- Skill 5 -->
+                <div class="glass-card p-6 reveal" style="transition-delay: 0.4s;">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-bruno text-lg">Node.js & Backend</span>
+                        <span class="text-neonBlue">65%</span>
+                    </div>
+                    <progress class="progress progress-info w-full" value="65" max="100"></progress>
+                </div>
+                <!-- Skill 6 -->
+                <div class="glass-card p-6 reveal" style="transition-delay: 0.5s;">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-bruno text-lg">UI/UX Dizayn</span>
+                        <span class="text-neonPurple">80%</span>
+                    </div>
+                    <progress class="progress progress-secondary w-full" value="80" max="100"></progress>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- YANGI BO'LIM: Tajriba va Ta'lim (Timeline) -->
+    <section id="experience" class="py-24 px-4 md:px-10 relative bg-black/20">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="font-bruno text-3xl md:text-5xl text-white mb-16 flex items-center gap-4 reveal">
+                <span class="text-neonBlue">02.5</span> Tajriba
+                <div class="h-[1px] bg-white/20 flex-1 ml-4"></div>
+            </h2>
+
+            <div class="timeline-container reveal">
+                <!-- Tajriba 1 -->
+                <div class="timeline-item glass-card p-6 reveal">
+                    <div class="timeline-dot"></div>
+                    <div class="flex justify-between items-start flex-wrap gap-2 mb-2">
+                        <h3 class="font-bruno text-2xl text-white">Katta Veb Dasturchi</h3>
+                        <span class="text-neonBlue font-mono text-sm bg-neonBlue/10 px-3 py-1 rounded-full">2024 - Hozirgacha</span>
+                    </div>
+                    <h4 class="text-neonPurple text-sm mb-4 uppercase tracking-widest">Kiber-Tech Solutions / Freelance</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Xalqaro mijozlar uchun murakkab veb ilovalar va 3D saytlar yaratish. React va Three.js yordamida interaktiv interfeyslar qurish, backend jamoasi bilan API integratsiyalarini amalga oshirish.
+                    </p>
+                </div>
+
+                <!-- Tajriba 2 -->
+                <div class="timeline-item glass-card p-6 reveal" style="transition-delay: 0.1s;">
+                    <div class="timeline-dot"></div>
+                    <div class="flex justify-between items-start flex-wrap gap-2 mb-2">
+                        <h3 class="font-bruno text-2xl text-white">Frontend Dasturchi</h3>
+                        <span class="text-neonBlue font-mono text-sm bg-neonBlue/10 px-3 py-1 rounded-full">2022 - 2024</span>
+                    </div>
+                    <h4 class="text-neonPurple text-sm mb-4 uppercase tracking-widest">Innova Agency</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        E-commerce platformalari va korporativ veb-saytlar uchun UI qismlarini ishlab chiqish. Figma dizaynlarini pixel-perfect darajasida kodga o'girish. Jamoaviy Git bilan ishlash tajribasi.
+                    </p>
+                </div>
+
+                <!-- Tajriba 3 -->
+                <div class="timeline-item glass-card p-6 reveal" style="transition-delay: 0.2s;">
+                    <div class="timeline-dot"></div>
+                    <div class="flex justify-between items-start flex-wrap gap-2 mb-2">
+                        <h3 class="font-bruno text-2xl text-white">Dasturlash Asoslari</h3>
+                        <span class="text-neonBlue font-mono text-sm bg-neonBlue/10 px-3 py-1 rounded-full">2021 - 2022</span>
+                    </div>
+                    <h4 class="text-neonPurple text-sm mb-4 uppercase tracking-widest">Najot Ta'lim O'quv Markazi</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        HTML, CSS, JavaScript va algoritmlash asoslarini chuqur o'zlashtirish. O'quv jarayonida 10 dan ortiq kichik loyihalar va yakuniy imtihon loyihasini muvaffaqiyatli himoya qilish.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loyihalar (6 taga kengaytirildi) -->
+    <section id="projects" class="py-24 px-4 md:px-10 relative">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="font-bruno text-3xl md:text-5xl text-white mb-16 flex items-center gap-4 reveal">
+                <span class="text-neonBlue">03.</span> Tanlangan Loyihalar
+                <div class="h-[1px] bg-white/20 flex-1 ml-4"></div>
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Project 1 -->
+                <div class="glass-card rounded-2xl overflow-hidden group reveal">
+                    <div class="h-48 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonBlue/20 to-black/80 z-10 group-hover:opacity-50 transition-opacity"></div>
+                        <h3 class="font-bruno text-3xl text-white/20 relative z-0 transform group-hover:scale-110 transition-transform duration-700">CYBER-STORE</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="badge badge-sm badge-outline border-neonBlue text-neonBlue">React</span>
+                            <span class="badge badge-sm badge-outline border-neonBlue text-neonBlue">Tailwind</span>
+                        </div>
+                        <h3 class="font-bruno text-xl mb-2 group-hover:text-neonBlue transition-colors">Kibernetik E-Commerce</h3>
+                        <p class="text-gray-400 font-sans text-xs mb-6 line-clamp-2">
+                            Zamonaviy elektron tijorat platformasi. 3D mahsulot ko'rish, qorong'u rejim, va mukammal savat tizimi integratsiya qilingan.
+                        </p>
+                        <button onclick="openProjectModal('Kibernetik E-Commerce', 'Ushbu loyiha zamonaviy elektron tijorat platformasi bo\'lib, xaridorlarga mahsulotlarni 3D formatida ko\'rish imkonini beradi. <br><br> Asosiy xususiyatlari:<br> - To\'liq qorong\'u (Dark) rejim.<br> - Mahsulotlarni 360 darajada aylantirib ko\'rish.<br> - Murakkab savat va to\'lov tizimi.<br> - JWT autentifikatsiya.<br><br> Bu loyiha foydalanuvchilarning xarid tajribasini yangi bosqichga olib chiqish uchun yaratilgan.', ['React', 'Tailwind', 'Three.js', 'Node.js', 'MongoDB'], 'neonBlue')" class="text-white hover:text-neonBlue font-bruno text-sm flex items-center gap-2 transition-colors mt-auto">
+                            Batafsil <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="glass-card rounded-2xl overflow-hidden group reveal" style="transition-delay: 0.1s;">
+                    <div class="h-48 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonPurple/20 to-black/80 z-10 group-hover:opacity-50 transition-opacity"></div>
+                        <h3 class="font-bruno text-3xl text-white/20 relative z-0 transform group-hover:scale-110 transition-transform duration-700">NEXUS AI</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="badge badge-sm badge-outline border-neonPurple text-neonPurple">Vue.js</span>
+                            <span class="badge badge-sm badge-outline border-neonPurple text-neonPurple">Three.js</span>
+                        </div>
+                        <h3 class="font-bruno text-xl mb-2 group-hover:text-neonPurple transition-colors">AI Dashboard Interfeysi</h3>
+                        <p class="text-gray-400 font-sans text-xs mb-6 line-clamp-2">
+                            Sun'iy intellekt ma'lumotlarini vizualizatsiya qiluvchi murakkab boshqaruv paneli. Real-vaqt grafikalar va WebGL effektlari.
+                        </p>
+                        <button onclick="openProjectModal('NEXUS AI Dashboard', 'Nexus AI - bu sun\'iy intellekt modellarining real vaqt rejimida qanday ishlashini tahlil qiluvchi murakkab boshqaruv paneli (dashboard).<br><br>Asosiy imkoniyatlar:<br> - Ma\'lumotlarni WebGL va d3.js orqali 3D vizuallashtirish.<br> - Real vaqtda (WebSocket) ma\'lumotlarni qabul qilish.<br> - Keng qamrovli API integratsiyalari.<br><br> Dizayn asosan cyberpunk va ma\'lumotlar tahlili ruhida ishlangan.', ['Vue.js', 'Three.js', 'WebSocket', 'Tailwind', 'Python API'], 'neonPurple')" class="text-white hover:text-neonPurple font-bruno text-sm flex items-center gap-2 transition-colors mt-auto">
+                            Batafsil <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="glass-card rounded-2xl overflow-hidden group reveal" style="transition-delay: 0.2s;">
+                    <div class="h-48 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonBlue/20 to-black/80 z-10 group-hover:opacity-50 transition-opacity"></div>
+                        <h3 class="font-bruno text-3xl text-white/20 relative z-0 transform group-hover:scale-110 transition-transform duration-700">WEB3 CRYPTO</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="badge badge-sm badge-outline border-neonBlue text-neonBlue">Next.js</span>
+                            <span class="badge badge-sm badge-outline border-neonBlue text-neonBlue">Solidity</span>
+                        </div>
+                        <h3 class="font-bruno text-xl mb-2 group-hover:text-neonBlue transition-colors">Markazlashmagan Birja</h3>
+                        <p class="text-gray-400 font-sans text-xs mb-6 line-clamp-2">
+                            Kriptovalyutalarni almashtirish uchun xavfsiz va markazlashmagan Web3 ilovasi (DApp). Smart kontraktlar bilan integratsiya.
+                        </p>
+                        <button onclick="openProjectModal('Markazlashmagan Birja (Web3)', 'Kriptovalyuta ixlosmandlari uchun yaratilgan zamonaviy DEX (Decentralized Exchange) platformasi.<br><br> Asosiy imkoniyatlar:<br> - Metamask va boshqa hamyonlarni ulash (Web3Modal).<br> - Tokenlarni xavfsiz almashtirish (Swap).<br> - Real vaqtda narxlar grafigi.<br> - Blockchain tarmog\'i orqali to\'g\'ridan-to\'g\'ri tranzaksiyalar.', ['Next.js', 'Ethers.js', 'Solidity', 'Tailwind', 'Smart Contracts'], 'neonBlue')" class="text-white hover:text-neonBlue font-bruno text-sm flex items-center gap-2 transition-colors mt-auto">
+                            Batafsil <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="glass-card rounded-2xl overflow-hidden group reveal" style="transition-delay: 0.3s;">
+                    <div class="h-48 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonPurple/20 to-black/80 z-10 group-hover:opacity-50 transition-opacity"></div>
+                        <h3 class="font-bruno text-3xl text-white/20 relative z-0 transform group-hover:scale-110 transition-transform duration-700">NEURAL CHAT</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="badge badge-sm badge-outline border-neonPurple text-neonPurple">React Native</span>
+                            <span class="badge badge-sm badge-outline border-neonPurple text-neonPurple">OpenAI</span>
+                        </div>
+                        <h3 class="font-bruno text-xl mb-2 group-hover:text-neonPurple transition-colors">AI Chat Bot Ilovasi</h3>
+                        <p class="text-gray-400 font-sans text-xs mb-6 line-clamp-2">
+                            Sun'iy intellekt bilan muloqot qilish uchun kross-platforma mobil ilova. Ovozli buyruqlar va tasvir generatsiyasi mavjud.
+                        </p>
+                        <button onclick="openProjectModal('Neural Chat (AI)', 'Foydalanuvchilarga kuchli AI modellari (ChatGPT, DALL-E) bilan ishlash imkonini beruvchi qulay mobil ilova.<br><br> Asosiy imkoniyatlar:<br> - Matn va ovoz orqali AI bilan muloqot.<br> - Yozilgan matn asosida yuqori sifatli rasmlar yaratish.<br> - Suhbatlar tarixini bulutli xotirada saqlash.<br> - Kibernetik mavzudagi tungi (Dark) UI dizayn.', ['React Native', 'Expo', 'OpenAI API', 'Firebase', 'Redux'], 'neonPurple')" class="text-white hover:text-neonPurple font-bruno text-sm flex items-center gap-2 transition-colors mt-auto">
+                            Batafsil <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="glass-card rounded-2xl overflow-hidden group reveal" style="transition-delay: 0.4s;">
+                    <div class="h-48 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonBlue/20 to-black/80 z-10 group-hover:opacity-50 transition-opacity"></div>
+                        <h3 class="font-bruno text-3xl text-white/20 relative z-0 transform group-hover:scale-110 transition-transform duration-700">QUANTUM CRM</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="badge badge-sm badge-outline border-neonBlue text-neonBlue">Angular</span>
+                            <span class="badge badge-sm badge-outline border-neonBlue text-neonBlue">PostgreSQL</span>
+                        </div>
+                        <h3 class="font-bruno text-xl mb-2 group-hover:text-neonBlue transition-colors">Biznes Boshqaruv Tizimi</h3>
+                        <p class="text-gray-400 font-sans text-xs mb-6 line-clamp-2">
+                            Katta kompaniyalar uchun xodimlar, mijozlar va moliyani boshqaruvchi murakkab, xavfsiz va keng qamrovli CRM tizim.
+                        </p>
+                        <button onclick="openProjectModal('Quantum CRM Tizimi', 'Kompaniya jarayonlarini avtomatlashtirish uchun yirik loyiha.<br><br> Asosiy imkoniyatlar:<br> - Xodimlar va mijozlar bazasini boshqarish (CRUD).<br> - Kengaytirilgan hisobotlar va eksport (PDF/Excel).<br> - Rolga asoslangan xavfsizlik (RBAC).<br> - Tizim ishlashini monitoring qiluvchi grafik jadvallar.', ['Angular', 'TypeScript', 'Node.js', 'PostgreSQL', 'Docker'], 'neonBlue')" class="text-white hover:text-neonBlue font-bruno text-sm flex items-center gap-2 transition-colors mt-auto">
+                            Batafsil <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project 6 -->
+                <div class="glass-card rounded-2xl overflow-hidden group reveal" style="transition-delay: 0.5s;">
+                    <div class="h-48 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonPurple/20 to-black/80 z-10 group-hover:opacity-50 transition-opacity"></div>
+                        <h3 class="font-bruno text-3xl text-white/20 relative z-0 transform group-hover:scale-110 transition-transform duration-700">AERO-SPACE 3D</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="badge badge-sm badge-outline border-neonPurple text-neonPurple">Three.js</span>
+                            <span class="badge badge-sm badge-outline border-neonPurple text-neonPurple">GSAP</span>
+                        </div>
+                        <h3 class="font-bruno text-xl mb-2 group-hover:text-neonPurple transition-colors">Kosmik Simulatsiya</h3>
+                        <p class="text-gray-400 font-sans text-xs mb-6 line-clamp-2">
+                            Quyosh tizimini brauzerda real o'lchamlarda, ajoyib vizual effektlar va yorug'liklar bilan tasvirlovchi 3D tajriba loyihasi.
+                        </p>
+                        <button onclick="openProjectModal('Aero-Space 3D Simulatsiyasi', 'Three.js imkoniyatlarini namoyish etuvchi interaktiv koinot sahifasi.<br><br> Asosiy xususiyatlari:<br> - Planetalar va ularning yo\'ldoshlari 3D modeli.<br> - Sichqoncha orqali harakatlanish (Orbit Controls).<br> - Realistik yorug\'lik, soyalar va kosmik chang animatsiyasi.<br> - Silliq kamera o\'tishlari (GSAP).', ['HTML/CSS', 'JavaScript', 'Three.js', 'GSAP', 'WebGL'], 'neonPurple')" class="text-white hover:text-neonPurple font-bruno text-sm flex items-center gap-2 transition-colors mt-auto">
+                            Batafsil <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+    <footer class="text-center py-6 border-t border-white/10 font-sans text-sm text-gray-500 relative z-10">
+        <p>&copy; 2026 Bayramov Shohjahon. Barcha huquqlar himoyalangan.</p>
+        <p class="mt-2 text-xs">Ushbu tizim faqat mukammallik uchun yaratilgan.</p>
+    </footer>
+
+    <!-- Loyihalar uchun Modal Oyna (Yashirin holatda) -->
+    <dialog id="project_modal" class="modal modal-bottom sm:modal-middle backdrop-blur-sm">
+        <div class="modal-box glass-card bg-darkBg/90 border border-white/10 !max-w-3xl relative overflow-hidden">
+            <!-- Modal fon yorug'ligi -->
+            <div id="modal-glow" class="absolute -top-40 -right-40 w-96 h-96 bg-neonBlue/20 rounded-full blur-[100px] pointer-events-none transition-colors duration-500"></div>
+            
+            <h3 class="font-bruno text-3xl md:text-4xl text-white mb-6 relative z-10" id="modal-title">Loyiha Nomi</h3>
+            
+            <div class="flex flex-wrap gap-2 mb-6 relative z-10" id="modal-tags">
+                <!-- Teglar JS orqali qo'shiladi -->
+            </div>
+            
+            <div class="w-full h-64 bg-gray-900 rounded-xl mb-6 relative overflow-hidden flex items-center justify-center border border-white/5 relative z-10 group">
+                <div id="modal-img-gradient" class="absolute inset-0 bg-gradient-to-tr from-neonBlue/20 to-black/80 transition-colors duration-500"></div>
+                <h3 id="modal-img-text" class="font-bruno text-4xl text-white/20 relative z-0 transform group-hover:scale-110 transition-transform duration-700">VIZUALLASHTIRISH</h3>
+            </div>
+            
+            <p class="text-gray-300 font-sans leading-relaxed text-sm md:text-base relative z-10" id="modal-desc">
+                Loyiha haqida batafsil ma'lumot bu yerda paydo bo'ladi.
+            </p>
+            
+            <div class="modal-action relative z-10 mt-8">
+                <form method="dialog">
+                    <button class="neon-btn !py-3 !px-8 text-sm">Yopish</button>
+                </form>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button>yopish</button>
+        </form>
+    </dialog>
+
+    <!-- JavaScript Mantiqiy Qism -->
+    <script>
+        // 1. 10 Soniyalik Mukammal Preloader va Terminal Effekti
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            const loadingBar = document.getElementById('loading-bar');
+            const loadingPercent = document.getElementById('loading-percent');
+            const loadingStatus = document.getElementById('loading-status');
+            const terminalLogs = document.getElementById('terminal-logs');
+            
+            const totalTime = 10000; // Aniq 10 soniyaga o'zgartirildi
+            const updateInterval = 40; 
+            let currentTime = 0;
+
+            // Terminal uchun "Hacker" loglari
+            const logs = [
+                "> Tizim xotirasi tekshirilmoqda... [OK]",
+                "> Kriptografik kalitlar generatsiyasi...",
+                "> Server bilan aloqa o'rnatilmoqda... [200 OK]",
+                "> Shaxsiy bio-ma'lumotlar yuklanmoqda: BAYRAMOV SHOHJAHON",
+                "> Firewall protokollari aylanib o'tilmoqda... [Muvaffaqiyatli]",
+                "> Grafik motor: Three.js WebGL ishga tushirildi.",
+                "> Neyron tarmoqlari ulanmoqda (60%)...",
+                "> Neyron tarmoqlari ulanmoqda (100%)...",
+                "> Xush kelibsiz. Matrix ichidasiz."
+            ];
+            
+            let logIndex = 0;
+            const logInterval = setInterval(() => {
+                if (logIndex < logs.length) {
+                    terminalLogs.innerHTML += `${logs[logIndex]}<br>`;
+                    terminalLogs.scrollTop = terminalLogs.scrollHeight; // Avtomatik pastga tushish
+                    logIndex++;
+                }
+            }, 800); // 10 soniyaga moslash uchun vaqt biroz uzaytirildi
+
+            const statusMessages = [
+                "Tizim ulanmoqda...",
+                "Xavfsizlik protokollari tekshirilmoqda...",
+                "Neyron tarmoqlari ishga tushirilmoqda...",
+                "Grafik interfeys yuklanmoqda...",
+                "Kibernetik hududga kirish...",
+                "TAYYOR. XUSH KELIBSIZ!"
+            ];
+
+            const loadingTimer = setInterval(() => {
+                currentTime += updateInterval;
+                // Foizni hisoblash
+                let percent = Math.min(100, (currentTime / totalTime) * 100);
+                
+                // Animatsiyalarni yangilash
+                loadingBar.style.width = `${percent}%`;
+                loadingPercent.innerText = `${Math.floor(percent)}%`;
+
+                // Matnlarni foizga qarab o'zgartirish
+                if (percent < 15) loadingStatus.innerText = statusMessages[0];
+                else if (percent < 35) loadingStatus.innerText = statusMessages[1];
+                else if (percent < 60) loadingStatus.innerText = statusMessages[2];
+                else if (percent < 85) loadingStatus.innerText = statusMessages[3];
+                else if (percent < 99) loadingStatus.innerText = statusMessages[4];
+                else loadingStatus.innerText = statusMessages[5];
+
+                // 8 soniya to'lganda
+                if (currentTime >= totalTime) {
+                    clearInterval(loadingTimer);
+                    
+                    // Yuklanish ekrani tepaga qarab yo'qoladi (juda chiroyli effekt)
+                    preloader.style.transform = 'translateY(-100vh)';
+                    preloader.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                    }, 1000); 
+                }
+            }, updateInterval);
+        });
+
+        // 1.5 Glass-card "Spotlight" Yoritgich effekti (10-ballik premium effekt)
+        const cards = document.querySelectorAll('.glass-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // 2. Custom Cursor
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            // Outline biroz kechikib ergashadi (qimmatbaho effekt)
+            cursorOutline.style.left = `${posX}px`;
+            cursorOutline.style.top = `${posY}px`;
+        });
+
+        // 3. Scroll Reveal Effect (Elementlarning paydo bo'lishi)
+        const reveals = document.querySelectorAll('.reveal');
+        
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            const elementVisible = 100;
+            
+            reveals.forEach((reveal) => {
+                const elementTop = reveal.getBoundingClientRect().top;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveal.classList.add('active');
+                }
+            });
+        };
+        
+        window.addEventListener('scroll', revealOnScroll);
+        // Sahifa yuklanganda darhol tekshirish
+        revealOnScroll();
+
+        // 4. Three.js Background (Aylanuvchi kibernetik zarralar)
+        const canvas = document.getElementById('bg-canvas');
+        const scene = new THREE.Scene();
+        
+        // Kamera
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 30;
+
+        // Renderer
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+
+        // Zarrachalar obyekti (Torus Knot - murakkab kibernetik tugun)
+        const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+        const material = new THREE.PointsMaterial({ 
+            size: 0.1, 
+            color: 0x00f3ff, // Neon ko'k
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+
+        // Qo'shimcha orqa fon zarralari (Yulduzlar kabi)
+        const bgGeometry = new THREE.BufferGeometry();
+        const bgCount = 1500;
+        const bgPosArray = new Float32Array(bgCount * 3);
+        for(let i = 0; i < bgCount * 3; i++) {
+            bgPosArray[i] = (Math.random() - 0.5) * 100; // Tasodifiy joylashuv
+        }
+        bgGeometry.setAttribute('position', new THREE.BufferAttribute(bgPosArray, 3));
+        const bgMaterial = new THREE.PointsMaterial({
+            size: 0.05,
+            color: 0xb535f6, // Neon binafsha
+            transparent: true,
+            opacity: 0.6
+        });
+        const bgParticles = new THREE.Points(bgGeometry, bgMaterial);
+        scene.add(bgParticles);
+
+        // Qo'shimcha uchinchi yorqin zarralar qatlami (koinot effekti uchun)
+        const starGeometry = new THREE.BufferGeometry();
+        const starCount = 500;
+        const starPosArray = new Float32Array(starCount * 3);
+        for(let i = 0; i < starCount * 3; i++) {
+            starPosArray[i] = (Math.random() - 0.5) * 150;
+        }
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(starPosArray, 3));
+        const starMaterial = new THREE.PointsMaterial({
+            size: 0.15,
+            color: 0xffffff, // Oq yulduzlar
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+
+        // Sichqonchaga reaksiya
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) * 0.05;
+            mouseY = (event.clientY - windowHalfY) * 0.05;
+        });
+
+        // Animatsiya tsikli
+        const animate = () => {
+            requestAnimationFrame(animate);
+
+            // Asosiy figurani aylantirish (Torus Knot)
+            particles.rotation.x += 0.002;
+            particles.rotation.y += 0.003;
+            
+            // Orqa fonlarni sekin aylantirish
+            bgParticles.rotation.y -= 0.001;
+            stars.rotation.x -= 0.0005;
+            stars.rotation.y += 0.0005;
+
+            // Kamera sichqonchaga qarab siljishi (Parallax)
+            targetX = mouseX * 0.5;
+            targetY = mouseY * 0.5;
+            
+            camera.position.x += (targetX - camera.position.x) * 0.05;
+            camera.position.y += (-targetY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        };
+
+        animate();
+
+        // Oyna o'lchami o'zgarganda moslashish
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 5. Modal Oynani Boshqarish funksiyasi
+        function openProjectModal(title, description, tags, themeColor) {
+            // Ma'lumotlarni o'zgartirish
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerHTML = description;
+            
+            // Teglarni chizish
+            const tagsContainer = document.getElementById('modal-tags');
+            tagsContainer.innerHTML = tags.map(tag => 
+                `<span class="badge badge-outline text-${themeColor} border-${themeColor}/50">${tag}</span>`
+            ).join('');
+            
+            // Vizualizatsiya va fon ranglarini o'rnatish
+            document.getElementById('modal-img-text').innerText = title.toUpperCase();
+            
+            const glow = document.getElementById('modal-glow');
+            const imgGradient = document.getElementById('modal-img-gradient');
+            
+            if(themeColor === 'neonBlue') {
+                glow.className = "absolute -top-40 -right-40 w-96 h-96 bg-neonBlue/20 rounded-full blur-[100px] pointer-events-none transition-colors duration-500";
+                imgGradient.className = "absolute inset-0 bg-gradient-to-tr from-neonBlue/20 to-black/80 transition-colors duration-500";
+            } else {
+                glow.className = "absolute -top-40 -right-40 w-96 h-96 bg-neonPurple/20 rounded-full blur-[100px] pointer-events-none transition-colors duration-500";
+                imgGradient.className = "absolute inset-0 bg-gradient-to-tr from-neonPurple/20 to-black/80 transition-colors duration-500";
+            }
+
+            // Modalni ochish
+            document.getElementById('project_modal').showModal();
+        }
+    </script>
+</body>
+</html>
